@@ -94,6 +94,14 @@
   #start h1{font-size:22px;letter-spacing:3px;margin-bottom:14px;text-shadow:0 0 10px #0f0}
   #start .t{font-size:12px;color:#0a0;margin-bottom:24px}
   #start button{background:#000;color:#0f0;border:1px solid #0f0;border-radius:0;letter-spacing:2px}
+  #lock{position:absolute;inset:0;z-index:90}
+  .rip{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid #fff;background:#fff4;z-index:91;pointer-events:none;animation:rip .5s forwards}
+  .rip.g{border-color:#f33;background:#f333}
+  @keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+  #home.shot{background-size:cover;background-position:center}
+  #home.shot #hclock,#home.shot #grid,#home.shot #dock{visibility:hidden}
+  #pick{display:block;margin-top:22px;padding:10px 14px;border:1px dashed #0a0;color:#0f0;font-size:13px}
+  #start .t2{font-size:11px;color:#0a0;margin-top:8px;max-width:260px}
   .glitch{animation:gl .12s 8}
   @keyframes gl{0%{transform:translate(0)}25%{transform:translate(-6px,3px) skewX(4deg);filter:hue-rotate(90deg)}50%{transform:translate(6px,-3px);filter:invert(1)}75%{transform:translate(-3px,-4px) skewX(-4deg)}100%{transform:none}}
   .alarm #hack{animation:alarm .5s infinite}
@@ -132,7 +140,8 @@
     </div>
   </div>
 
-  <div id="start"><h1>SYSTEM&nbsp;SCAN</h1><div class="t">화면을 탭해서 시작</div><button id="go">[ START ]</button></div>
+  <div id="lock"></div>
+  <div id="start"><h1>SYSTEM&nbsp;SCAN</h1><div class="t">화면을 탭해서 시작</div><button id="go">[ START ]</button><label id="pick" for="shot">📱 상대폰 홈화면 스크린샷 선택</label><input type="file" id="shot" accept="image/*" hidden><div class="t2" id="pickt">선택 안 하면 기본 가짜 화면</div></div>
   <div id="end"><div id="endBig"></div><div id="endSub"></div></div>
 </div>
 
@@ -193,7 +202,28 @@
   }
 
   /* ---- 앱 열기/닫기 ---- */
-  async function tap(name) { const e = icon(name); if (e) { e.classList.add("hit"); await sleep(260); e.classList.remove("hit"); } }
+  function ripple(x, y, g) {
+    const r = phone.getBoundingClientRect(), d = document.createElement("div");
+    d.className = "rip" + (g ? " g" : ""); d.style.left = (x - r.left) + "px"; d.style.top = (y - r.top) + "px";
+    phone.appendChild(d); setTimeout(() => d.remove(), 600);
+  }
+  const randPt = () => { const r = phone.getBoundingClientRect(); return [r.left + rnd(40, r.width - 40), r.top + rnd(120, r.height - 120)]; };
+  async function ghostTouches(n) { for (let i = 0; i < n; i++) { const [x, y] = randPt(); ripple(x, y, true); beep(rnd(300, 900), .03, .03); vibe(25); await sleep(rnd(250, 500)); } }
+  async function tap(name) {
+    const e = icon(name), shot = $("#home").classList.contains("shot");
+    if (e && !shot) { const b = e.getBoundingClientRect(); ripple(b.left + b.width / 2, b.top + b.height / 2, true); e.classList.add("hit"); await sleep(260); e.classList.remove("hit"); }
+    else { const [x, y] = randPt(); ripple(x, y, true); await sleep(260); }
+  }
+  /* 상대가 터치해도 반응 없음 (먹통) */
+  let lt = 0;
+  $("#lock").addEventListener("pointerdown", e => { ripple(e.clientX, e.clientY, false); if (++lt % 3 === 0) { vibe(40); beep(150, .08, .05); } });
+  /* 상대폰 홈화면 스크린샷을 배경으로 */
+  $("#shot").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { $("#home").style.backgroundImage = `url(${r.result})`; $("#home").classList.add("shot"); $("#sb").style.display = "none"; $("#pickt").textContent = "✔ 홈화면 적용됨"; };
+    r.readAsDataURL(f);
+  });
   const open = id => { document.querySelectorAll(".app").forEach(a => a.classList.remove("on")); $("#" + id).classList.add("on"); };
   const closeApps = () => document.querySelectorAll(".app").forEach(a => a.classList.remove("on"));
 
@@ -341,7 +371,8 @@
     await note("보안", "알 수 없는 기기가 연결되었습니다");
     await sleep(1800);
     await note("시스템", "배터리 온도가 비정상적으로 높습니다", true);
-    await sleep(1500);
+    await sleep(800);
+    await ghostTouches(5);
     phone.classList.add("glitch"); await sleep(1000); phone.classList.remove("glitch");
     if (!alive) return; await settingsScene();
     if (!alive) return; closeApps(); await sleep(400);
