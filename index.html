@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SYSTEM SCAN</title>
+<title>용사 키우기</title>
 <meta name="claude:search" content="A prank page that shows a fake phone home screen which appears to get hacked: apps open by themselves, settings switch on, a terminal floods with fake logs, then it reveals it was a joke. Nothing real is accessed or sent. Also called fake hacker screen or hacking simulator.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -115,6 +115,23 @@
   #home.shot #hclock,#home.shot #grid,#home.shot #dock{visibility:hidden}
   #pick{display:block;margin-top:22px;padding:10px 14px;border:1px dashed #0a0;color:#0f0;font-size:13px}
   #start .t2{font-size:11px;color:#0a0;margin-top:8px;max-width:260px}
+  #start{background:radial-gradient(circle at 50% 30%,#2a3a6a,#0a0f1f 70%);color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  #start h1{font-size:34px;letter-spacing:1px;color:#ffd24a;text-shadow:0 0 14px #ff9a00,0 3px 0 #7a4a00;margin-bottom:10px}
+  #start .t{font-size:13px;color:#b8c4ee;margin-bottom:30px}
+  #start button{background:linear-gradient(#ffd24a,#ff9a00);color:#3a2200;border:0;border-radius:14px;padding:16px 46px;font-size:20px;font-weight:800;letter-spacing:0;box-shadow:0 4px 0 #8a5200}
+  #pick{position:absolute;right:8px;bottom:8px;margin:0;padding:8px 12px;border:0;opacity:.2;font-size:15px;color:#fff}
+  #start .t2{display:none}
+  #game{position:absolute;inset:0;z-index:75;display:none;flex-direction:column;background:linear-gradient(#1b2a55,#0c1430);padding:40px 14px 20px;gap:12px;text-align:center}
+  #gtop{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#ffd24a}
+  #garena{flex:1;display:flex;align-items:center;justify-content:space-around;font-size:78px;border-radius:18px;background:linear-gradient(#35508f,#1d2f5c)}
+  #ghero{animation:bob .6s infinite alternate}#gfoe{animation:bob .8s infinite alternate-reverse}
+  @keyframes bob{to{transform:translateY(-10px)}}
+  #gbar{height:14px;border-radius:7px;background:#0006;overflow:hidden}#gbar b{display:block;height:100%;width:60%;background:linear-gradient(#ff6b6b,#c0392b);transition:width .3s}
+  #glog{font-size:15px;color:#cdd6ff;min-height:22px}
+  #gbtn{padding:16px;border-radius:14px;background:#2b7a3d;font-weight:800;font-size:17px}
+  #noise{position:absolute;inset:0;z-index:92;pointer-events:none;display:none;background:repeating-linear-gradient(0deg,#0007 0 1px,transparent 1px 3px);box-shadow:inset 0 0 120px #f004;animation:nz .2s steps(3) infinite}
+  body.scary #noise{display:block}
+  @keyframes nz{to{transform:translateY(3px)}}
   .glitch{animation:gl .12s 8}
   @keyframes gl{0%{transform:translate(0)}25%{transform:translate(-6px,3px) skewX(4deg);filter:hue-rotate(90deg)}50%{transform:translate(6px,-3px);filter:invert(1)}75%{transform:translate(-3px,-4px) skewX(-4deg)}100%{transform:none}}
   .alarm #hack{animation:alarm .5s infinite}
@@ -144,7 +161,9 @@
   <div class="app" id="app-gen"><h2 id="gent"></h2><div id="genb" style="padding:30px 16px;font-size:15px;line-height:1.8;color:#f66"></div></div>
   <div id="hb"></div>
 
-  <div id="hack" class="on">
+  <div id="noise"></div>
+  <div id="game"><div id="gtop"><span>Lv.<b id="glv">1</b></span><span>💰 <b id="ggold">0</b></span></div><div id="garena"><div id="ghero">🧙</div><div id="gfoe">🟢</div></div><div id="gbar"><b></b></div><div id="glog">전투 준비 중...</div><div id="gbtn">⚔ 탭해서 공격</div></div>
+  <div id="hack">
     <canvas id="rain"></canvas>
     <div id="ui">
       <div id="top"><span id="clock">--:--:--</span><span class="w">● UNAUTHORIZED ACCESS</span><span id="netstat">NET --</span></div>
@@ -158,7 +177,7 @@
     </div>
   </div>
 
-  <div id="start"><h1>SYSTEM&nbsp;SCAN</h1><div class="t">화면을 탭해서 시작</div><button id="go">[ START ]</button><label id="pick" for="shot">📱 상대폰 홈화면 스크린샷 선택</label><input type="file" id="shot" accept="image/*" hidden><div class="t2" id="pickt">선택 안 하면 기본 가짜 화면</div></div>
+  <div id="start"><h1>⚔️ 용사 키우기</h1><div class="t">방치형 RPG · 터치로 용사를 키워보세요</div><button id="go">게임 시작</button><label id="pick" for="shot">⚙</label><input type="file" id="shot" accept="image/*" hidden><div class="t2" id="pickt">선택 안 하면 기본 가짜 화면</div></div>
   <div id="end"><div id="endBig"></div><div id="endSub"></div></div>
 </div>
 
@@ -273,9 +292,10 @@
     await tap("메시지"); open("app-msg"); const c = $("#chat"); c.innerHTML = "";
     const say = async (t, cls) => { const b = document.createElement("div"); b.className = "b " + cls; b.textContent = t; c.appendChild(b); beep(cls === "in" ? 600 : 400, .04); await sleep(900); };
     await say("지금 이 폰 누가 쓰고 있어?", "in");
-    await say("…내 폰인데?", "out");
-    await say("이제 아니야 😈", "bad");
-    await say("너 사진첩 잘 보고 있다", "bad");
+    await say("…누구세요?", "out");
+    await say("나 지금 네 카메라로 보고 있어", "bad"); speak("보고 있어");
+    await say("방금 눈 마주쳤네 🙂", "bad");
+    await say("5초 뒤에 전부 지울게", "bad");
     await sleep(500);
   }
 
@@ -319,6 +339,7 @@
 
   /* ---- 화면 붕괴 ---- */
   async function meltdown() {
+    document.body.classList.add("scary");
     closeApps();
     $("#home").classList.add("shake");
     for (let i = 0; i < 4; i++) { setBatt(rnd(5, 95), true); beep(rnd(150, 900), .08, .05); vibe(60); await sleep(180); }
@@ -362,7 +383,28 @@
 
   startRain();
 
+  function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.pitch = .2; u.rate = .7; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {} }
+  function heart() { beep(70, .12, .25); setTimeout(() => beep(60, .12, .25), 180); }
+
+  async function gameScene() {
+    const g = $("#game"); g.style.display = "flex";
+    let lv = 1, gold = 0; const foes = ["🟢", "🐺", "👹", "🐉"];
+    g.onpointerdown = () => { gold += 10; $("#ggold").textContent = gold; beep(600, .03, .03); };
+    for (let i = 0; i < 6; i++) {
+      lv = 1 + Math.floor(i / 2); gold += rnd(5, 40);
+      $("#glv").textContent = lv; $("#ggold").textContent = gold; $("#gfoe").textContent = pick(foes);
+      $("#gbar b").style.width = rnd(20, 95) + "%";
+      $("#glog").textContent = pick(["슬라임을 처치했다! +" + rnd(5, 20) + "G", "용사가 레벨업!", "몬스터가 나타났다!"]);
+      beep(500 + i * 30, .03, .03); await sleep(450);
+    }
+    $("#glog").textContent = "…"; $("#gfoe").textContent = "👁"; beep(90, .5, .12); vibe(150); await sleep(900);
+    $("#glog").textContent = "게임 데이터를 불러오는 중… 오류"; $("#ghero").textContent = "💀"; heart(); await sleep(900);
+    phone.classList.add("glitch"); $("#glog").textContent = "너 지금 혼자야?"; speak("너 지금 혼자야"); await sleep(1100);
+    phone.classList.remove("glitch"); g.style.display = "none";
+  }
+
   async function hackScene() {
+    $("#hack").classList.add("on");
     const t = ip();
     await typeCmd("nmap -sS --script vuln " + t);
     await flood(5, () => `open ${pick([22,80,443,5555,8080,62078,9001])}/tcp on ${t}`, "ok", 40);
@@ -379,22 +421,23 @@
     await type("[+] Camera ... STREAM OPEN", "ok");
     await type("[+] Mic ...... RECORDING", "ok");
     await progress("TAKEOVER", 800); beep(1200); vibe([60, 40, 60]);
-    await type("[!!] DEVICE CONTROL: GRANTED", "err");
+    await type("[!!] DEVICE CONTROL: GRANTED", "err"); speak("접속 완료");
     await sleep(500);
     phone.classList.add("glitch"); await sleep(700); phone.classList.remove("glitch");
     $("#hack").classList.remove("on");
   }
 
   async function finale() {
+    document.body.classList.add("scary"); speak("잘 가");
     $("#hack").classList.add("on"); document.body.classList.add("alarm");
     phone.classList.add("glitch"); vibe([200, 100, 200, 100, 400]);
     const cnt = $("#count"); cnt.style.display = "block";
-    for (let s = 5; s > 0 && alive; s--) { cnt.textContent = "WIPE IN 00:0" + s; beep(300 + (5 - s) * 100, .25, .08); vibe(120); line("!!! DEVICE COMPROMISED !!! " + hx(6).toUpperCase(), "err"); await sleep(1000); }
+    for (let s = 5; s > 0 && alive; s--) { cnt.textContent = "WIPE IN 00:0" + s; beep(300 + (5 - s) * 100, .25, .08); heart(); vibe(120); line("!!! DEVICE COMPROMISED !!! " + hx(6).toUpperCase(), "err"); await sleep(1000); }
     reveal();
   }
 
   function reveal() {
-    alive = false; document.body.classList.remove("alarm");
+    alive = false; document.body.classList.remove("alarm", "scary");
     $("#end").style.display = "flex";
     $("#endBig").textContent = "😂 장난이야 ㅋㅋㅋ";
     $("#endSub").innerHTML = "진짜 해킹 아님.<br>그냥 화면 연출이고<br>폰 아무것도 안 건드렸고 어디로도 안 보냈어.";
@@ -404,6 +447,8 @@
 
   /* ---- 전체 흐름 ---- */
   async function run() {
+    await gameScene();
+    if (!alive) return;
     await hackScene();
     if (!alive) return;
     await sleep(500);
