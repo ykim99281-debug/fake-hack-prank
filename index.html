@@ -94,6 +94,17 @@
   #start h1{font-size:22px;letter-spacing:3px;margin-bottom:14px;text-shadow:0 0 10px #0f0}
   #start .t{font-size:12px;color:#0a0;margin-bottom:24px}
   #start button{background:#000;color:#0f0;border:1px solid #0f0;border-radius:0;letter-spacing:2px}
+  #dots,#search,#island{display:none}
+  body.ios #home{background:linear-gradient(180deg,#2b5876,#4e4376 60%,#c06c84)}
+  body.ios #island{display:block;position:absolute;top:9px;left:50%;width:100px;height:28px;margin-left:-50px;background:#000;border-radius:20px;z-index:55}
+  body.ios #sb{height:46px;padding:10px 30px 0}
+  body.ios #dots{display:flex;justify-content:center;gap:7px;margin:8px 0 14px}
+  #dots i{width:7px;height:7px;border-radius:50%;background:#fff6}#dots i:first-child{background:#fff}
+  body.android #home{background:linear-gradient(170deg,#0f2027,#203a43 50%,#2c5364)}
+  body.android .ic div{border-radius:50%}
+  body.android #dock{background:none;backdrop-filter:none;padding:8px 12px}
+  body.android #search{display:block;margin:6px 2px 0;background:#fff3;border-radius:26px;padding:13px 20px;font-size:14px;color:#ddd}
+  #home.shot #dots,#home.shot #search{visibility:hidden}
   #lock{position:absolute;inset:0;z-index:90}
   .rip{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid #fff;background:#fff4;z-index:91;pointer-events:none;animation:rip .5s forwards}
   .rip.g{border-color:#f33;background:#f333}
@@ -112,13 +123,15 @@
 </head>
 <body>
 <div id="phone">
-  <div id="sb"><span id="sbt">9:41</span><span class="r"><span>📶</span><span id="batt"><i></i></span></span></div>
+  <div id="island"></div><div id="sb"><span id="sbt">9:41</span><span class="r"><span>📶</span><span id="batt"><i></i></span></span></div>
   <div id="notes"></div>
 
   <div id="home">
     <div id="hclock"><b id="hc">9:41</b><span id="hd"></span></div>
     <div id="grid"></div>
+    <div id="dots"><i></i><i></i><i></i></div>
     <div id="dock"></div>
+    <div id="search">🔍 검색</div>
   </div>
 
   <div class="app" id="app-set"><h2>설정</h2><div id="setrows"></div></div>
@@ -178,6 +191,9 @@
     $("#clock").textContent = d.toTimeString().slice(0, 8);
   }
   tick(); setInterval(tick, 1000);
+  /* 기기 자동 감지: 아이폰/안드로이드 스타일 + 실제 배터리 */
+  document.body.classList.add(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : "android");
+  try { navigator.getBattery && navigator.getBattery().then(b => setBatt(Math.round(b.level * 100))); } catch (_) {}
   const setBatt = (p, red) => { const i = $("#batt i"); i.style.width = p + "%"; i.style.background = red ? "#f33" : "#fff"; };
 
   /* ---- 효과음/진동 ---- */
