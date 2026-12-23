@@ -203,6 +203,7 @@
   const mac = () => Array.from({length: 6}, () => hx(1)).join(":").toUpperCase();
   const phone = $("#phone");
   let alive = true;
+  const soft = /[?&]soft/.test(location.search); /* ?soft = 순한맛: 목소리·깜짝·저음 끔 */
 
   /* ---- 가짜 앱 아이콘 (실제 브랜드 아님) ---- */
   const apps = [
@@ -218,7 +219,7 @@
 
   /* ---- 시계 / 배터리 ---- */
   function tick() {
-    const d = new Date(), t = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+    const d = new Date(), t = document.body.classList.contains("scary") ? "3:33" : d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
     $("#sbt").textContent = t; $("#hc").textContent = t;
     $("#hd").textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`;
     $("#clock").textContent = d.toTimeString().slice(0, 8);
@@ -300,7 +301,7 @@
   /* ---- 메시지 앱 ---- */
   async function msgScene() {
     await tap("메시지"); open("app-msg"); const c = $("#chat"); c.innerHTML = "";
-    const say = async (t, cls) => { const b = document.createElement("div"); b.className = "b " + cls; b.textContent = t; c.appendChild(b); beep(cls === "in" ? 600 : 400, .04); await sleep(900); };
+    const say = async (t, cls) => { const b = document.createElement("div"); b.className = "b " + cls; if (cls === "bad") { b.textContent = "···"; c.appendChild(b); vibe(40); await sleep(1100); } b.textContent = t; if (!b.parentNode) c.appendChild(b); beep(cls === "in" ? 600 : 400, .04); await sleep(900); };
     await say("지금 이 폰 누가 쓰고 있어?", "in");
     await say("…누구세요?", "out");
     await say("나 지금 네 카메라로 보고 있어", "bad"); speak("보고 있어");
@@ -325,6 +326,8 @@
     const tiles = [...g.children];
     for (const t of tiles.sort(() => Math.random() - .5)) { t.classList.add("up"); beep(900, .02, .02); await sleep(150); }
     await sleep(400);
+    const odd = g.children[rnd(0, 17)]; odd.style.background = "#000"; odd.style.outline = "2px solid #f33";
+    odd.innerHTML = '<div style="font-size:42px;text-align:center;padding-top:18px">👤</div>'; beep(110, .4, .15); vibe(200); speak("방금 찍혔어"); await sleep(1400);
   }
 
   /* ---- 카메라 앱 (실제 카메라 X, 노이즈 화면) ---- */
@@ -348,6 +351,16 @@
   }
 
   /* ---- 화면 붕괴 ---- */
+  /* ---- 암전: 어둠 속 눈 ---- */
+  async function blackout() {
+    closeApps(); const j = $("#jump"); j.style.display = "flex"; j.style.background = "#000"; j.style.fontSize = "70px"; j.style.opacity = 1; j.textContent = "";
+    await sleep(1300);
+    j.textContent = "👁 👁"; j.style.opacity = 0; j.style.transition = "opacity 2s"; await sleep(60); j.style.opacity = 1;
+    speak("여기 있어"); vibe([60, 100, 60, 100, 60]); await sleep(2400);
+    j.textContent = ""; await sleep(600);
+    j.style.display = "none"; j.style.transition = ""; j.style.fontSize = "150px";
+  }
+
   /* ---- 걸려오는 전화 ---- */
   async function callScene() {
     closeApps(); const c = $("#call"); c.style.display = "flex";
@@ -370,11 +383,12 @@
 
   /* ---- 낮게 깔리는 소리 ---- */
   let dr;
-  function drone() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.value = 48; g.gain.value = .05; o.connect(g); g.connect(ac.destination); o.start(); dr = o; } catch (_) {} }
+  function drone() { if (soft) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.value = 48; g.gain.value = .05; o.connect(g); g.connect(ac.destination); o.start(); dr = o; } catch (_) {} }
   function stopDrone() { try { dr && dr.stop(); } catch (_) {} }
 
   /* ---- 마지막 깜짝 ---- */
   async function jumpScare() {
+    if (soft) return;
     const j = $("#jump"); j.style.display = "flex"; j.style.background = "#000"; j.textContent = "";
     document.body.classList.remove("alarm"); stopDrone(); await sleep(1600);
     speak("뒤돌아봐"); await sleep(1700);
@@ -384,6 +398,7 @@
 
   async function meltdown() {
     drawCracks(); drone();
+    setTimeout(() => document.querySelectorAll("#home .ic").forEach(e => { e.style.transition = "transform 1.3s ease-in " + (Math.random() * 1.2) + "s"; e.style.transform = `translateY(110vh) rotate(${rnd(-40, 40)}deg)`; }), 600);
     document.body.classList.add("scary");
     closeApps();
     $("#home").classList.add("shake");
@@ -428,7 +443,7 @@
 
   startRain();
 
-  function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.pitch = .2; u.rate = .7; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {} }
+  function speak(t) { if (soft) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.pitch = .2; u.rate = .7; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {} }
   function heart() { beep(70, .12, .25); setTimeout(() => beep(60, .12, .25), 180); }
 
   async function gameScene() {
@@ -477,7 +492,7 @@
     $("#hack").classList.add("on"); document.body.classList.add("alarm");
     phone.classList.add("glitch"); vibe([200, 100, 200, 100, 400]);
     const cnt = $("#count"); cnt.style.display = "block";
-    for (let s = 5; s > 0 && alive; s--) { cnt.textContent = "WIPE IN 00:0" + s; beep(300 + (5 - s) * 100, .25, .08); heart(); vibe(120); line("!!! DEVICE COMPROMISED !!! " + hx(6).toUpperCase(), "err"); await sleep(1000); }
+    for (let s = 5; s > 0 && alive; s--) { cnt.textContent = "WIPE IN 00:0" + s; beep(300 + (5 - s) * 100, .25, .08); heart(); vibe(120); line(pick(["!!! DEVICE COMPROMISED !!! " + hx(6).toUpperCase(), "너 거기 있구나", "I SEE YOU", "뒤돌아봐", "도망가도 소용없어"]), "err"); await sleep(1000); }
     if (alive) await jumpScare();
     if (alive) reveal();
   }
@@ -508,6 +523,7 @@
     if (!alive) return; closeApps(); await sleep(400);
     await note("⚠ 경고", "원격 관리자가 활성화되었습니다", true);
     if (!alive) return; await msgScene();
+    if (!alive) return; await blackout();
     if (!alive) return; await galScene();
     if (!alive) return; await camScene();
     if (!alive) return; await callScene();
